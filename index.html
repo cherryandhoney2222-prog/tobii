@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackBro 3000 — Tobias Edition</title>
+<style>
+:root{
+  --bg:#0b0b1c; --purple:#9b59b6; --pink:#ff4db8; --muted:#9fb0c8;
+}
+body{
+  margin:0; font-family:Arial,sans-serif; background:linear-gradient(180deg,#02030a 0%,#07102a 70%);
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:20px; color:white;
+}
+.card{
+  background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:12px; max-width:700px; width:100%; padding:20px; box-shadow:0 12px 40px rgba(0,0,0,0.6); position:relative;
+}
+h1{color:var(--purple); margin:0 0 8px 0;}
+.sub{color:var(--muted); font-size:14px; margin-bottom:12px;}
+.screen{background:#020826; border-radius:10px; padding:14px; min-height:300px; position:relative; overflow:hidden; margin-bottom:12px;}
+.line{margin:6px 0;}
+.bigcenter{display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.loader{width:180px; height:18px; background:rgba(255,255,255,0.03); border-radius:999px; overflow:hidden; margin-top:6px; position:relative;}
+.bar{height:100%; width:0%; background:linear-gradient(90deg,var(--pink), var(--purple)); transition:width 400ms linear;}
+.percent{margin-left:10px; font-weight:700;}
+.btn{padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:700; margin:6px 6px 0 0;}
+.btn-primary{background:linear-gradient(180deg,var(--pink),var(--purple)); color:white;}
+.btn-ghost{background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted);}
+.reveal{display:none; text-align:center; padding:12px;}
+.heart{font-size:40px; cursor:pointer; margin:10px 0; filter:drop-shadow(0 6px 25px rgba(155,89,182,0.3));}
+.mini-game{margin-top:12px; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.05); background:rgba(255,255,255,0.02);}
+.mini-game button{margin-top:6px; padding:6px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:600; background: var(--purple); color:white;}
+footer{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:12px;}
+.confetti{position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:hidden;}
+.c{position:absolute; font-size:18px; opacity:0; transform:translateY(-10px) rotate(10deg); animation:fall 2200ms linear forwards;}
+@keyframes fall{to{opacity:1; transform:translateY(260px) rotate(360deg); opacity:1}}
+#hiddenStar{position:absolute; top:10px; right:10px; width:24px; height:24px; cursor:pointer; opacity:0.2; transition:opacity 0.3s;}
+#loveLetter{display:none; position:absolute; top:50px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.95); color:#fff; padding:18px; border-radius:14px; width:90%; max-width:500px; box-shadow:0 12px 40px rgba(0,0,0,0.7); text-align:left; font-size:14px; overflow-y:auto; max-height:70vh;}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>HackBro 3000 — Tobias Edition</h1>
+  <div class="sub">Un regalo divertido, con mini juegos, test y sorpresas. 😎</div>
+
+  <div class="screen" id="screen">
+    <div class="bigcenter" id="loaderSection">
+      <div class="loader"><div class="bar" id="bar"></div></div>
+      <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+        <div class="percent" id="percent">0%</div>
+        <div style="color:var(--muted); font-size:12px;">Preparando HackBro 3000... 🚀</div>
+      </div>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <!-- Icono secreto -->
+      <div class="heart" id="heart">💖</div>
+      <div id="heartMessage" style="margin-bottom:10px; font-weight:700;"></div>
+
+      <!-- Mini juego 1: atrapa el icono correcto -->
+      <div class="mini-game" id="miniGame1">
+        <div>Atrapa la estrella correcta ⭐:</div>
+        <div style="display:flex;gap:8px; flex-wrap:wrap; margin-top:6px;">
+          <button onclick="checkStar(this,1)">1</button>
+          <button onclick="checkStar(this,1)">2</button>
+          <button onclick="checkStar(this,1)">3</button>
+        </div>
+        <div id="gameResult1" style="margin-top:6px;color:#ffd6f0;font-weight:600;"></div>
+      </div>
+
+      <!-- Mini juego 2: reto rápido -->
+      <div class="mini-game" id="miniGame2">
+        <div>Reto rápido: responde la trivia 🏆</div>
+        <div id="quizArea" style="margin-top:6px;"></div>
+        <div id="quizResult" style="margin-top:6px;color:#ffd6f0;font-weight:600;"></div>
+      </div>
+
+      <!-- Test de amistad -->
+      <div class="mini-game" id="friendTest">
+        <div>Test de amistad: ¿Cuánto me conoces? 🤔</div>
+        <div id="testArea" style="margin-top:6px;"></div>
+        <div id="testResult" style="margin-top:6px;color:#ffd6f0;font-weight:600;"></div>
+      </div>
+    </div>
+
+    <!-- Estrella y carta escondida -->
+    <div id="hiddenStar">⭐</div>
+    <div id="loveLetter">
+      <p>Hola Tobi,</p>
+      <p>Te extraño mucho en estos momentos y por eso te quise hacer un regalo ya que también estaba aburrido, además hacer detalles así es como demuestro mi amor por ti. Te amo mucho, desde el primer momento que te conocí te empecé a amar, a veces se me hace medio raro, pero supongo que eso se explica con el hecho de que somos almas gemelas, sin darnos cuenta nos atraemos, así que es demasiado lindo (y cursi xd), quiero abrazarte en estos momento, bueno, en realidad siempre quiero hacerlo. Esta carta no tiene mucho sentido porque la estoy haciendo con bastante sueño.</p>
+      <button onclick="document.getElementById('loveLetter').style.display='none'" style="margin-top:12px;padding:8px 12px;border:none;border-radius:8px;background:var(--purple);color:white;cursor:pointer;">Cerrar</button>
+    </div>
+
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+    <button class="btn btn-primary" id="start">Activar HackBro</button>
+    <button class="btn btn-ghost" id="safe">Modo suave</button>
+  </div>
+
+  <footer>
+    <div>Modo: <span style="color:var(--pink)">HackBro 3000</span></div>
+    <div>Creado con ❤️ por Damian</div>
+  </footer>
+</div>
+
+<audio id="soundCorrect" src="https://freesound.org/data/previews/170/170152_2437358-lq.mp3"></audio>
+<audio id="soundWrong" src="https://freesound.org/data/previews/66/66717_634166-lq.mp3"></audio>
+
+<script>
+// Variables y mensajes
+const start=document.getElementById('start');
+const safe=document.getElementById('safe');
+const bar=document.getElementById('bar');
+const percent=document.getElementById('percent');
+const reveal=document.getElementById('reveal');
+const heart=document.getElementById('heart');
+const heartMessage=document.getElementById('heartMessage');
+const hiddenStar=document.getElementById('hiddenStar');
+const loveLetter=document.getElementById('loveLetter');
+const confetti=document.getElementById('confetti');
+const gameResult1=document.getElementById('gameResult1');
+const quizArea=document.getElementById('quizArea');
+const quizResult=document.getElementById('quizResult');
+const testArea=document.getElementById('testArea');
+const testResult=document.getElementById('testResult');
+const soundCorrect=document.getElementById('soundCorrect');
+const soundWrong=document.getElementById('soundWrong');
+
+const heartMessages=[
+  "te amo","te extraño","que gay","eres lo mejor que me paso","me gustan tus ojitos",
+  "tu pelo siempre se ve bonito","me encanta hacer llamada contigo","quiero dormir juntos",
+  "quiero verte","amo tus fotos","la princesa es muy linda","me guta cundo me hablas de tus cosas raras"
+];
+let heartIndex=0;
+
+// Mini juego 1
+const hiddenStarIndex=Math.floor(Math.random()*3);
+function checkStar(btn,game){
+  const index=[...btn.parentNode.children].indexOf(btn);
+  if(index===hiddenStarIndex){
+    gameResult1.textContent="¡Acertaste! 🎉";
+    soundCorrect.play();
+    burstHearts();
+  } else {
+    gameResult1.textContent="Ups 😜";
+    soundWrong.play();
+  }
+}
+
+// Heart click
+heart.addEventListener('click',()=>{
+  heartMessage.textContent=heartMessages[heartIndex];
+  heartIndex=(heartIndex+1)%heartMessages.length;
+});
+
+// Estrella y carta
+hiddenStar.addEventListener('click',()=>{loveLetter.style.display='block';});
+
+// Confetti
+function burstHearts(){confetti.innerHTML="";for(let i=0;i<20;i++){const el=document.createElement('div');el.className="c";el.style.left=(10+Math.random()*80)+"%";el.style.fontSize=(16+Math.random()*22)+"px";el.style.animationDuration=(1400+Math.random()*1200)+"ms";el.style.color=["#ff7abf","#ffd6f0","#ffc6e6","#ff4db8","#9b59b6"][Math.floor(Math.random()*5)];el.textContent="❤";confetti.appendChild(el);setTimeout(()=>el.remove(),2800);}}
+  
+// Loader
+start.addEventListener('click',()=>{
+  let p=0; document.getElementById('loaderSection').style.display='flex';
+  const tick=setInterval(()=>{p+=Math.random()*10+5; if(p>=100){p=100; clearInterval(tick); showReveal();} bar.style.width=p+'%'; percent.textContent=Math.round(p)+'%';},120);
+});
+safe.addEventListener('click',()=>{start.click();});
+
+function showReveal(){
+  document.getElementById('loaderSection').style.display='none';
+  reveal.style.display='block';
+  initQuiz();
+  initFriendTest();
+}
+
+// Mini juego 2: Reto rápido (trivia general)
+const trivia=[{
+  q:"Capital de Francia?",
+  options:["París","Londres","Madrid","Berlín"],
+  answer:"París"
+},{
+  q:"Planeta más grande del sistema solar?",
+  options:["Júpiter","Saturno","Tierra","Marte"],
+  answer:"Júpiter"
+},{
+  q:"Elemento químico O?",
+  options:["Oxígeno","Oro","Plomo","Hidrógeno"],
+  answer:"Oxígeno"
+},{
+  q:"Lenguaje usado para páginas web?",
+  options:["HTML","Python","C++","Java"],
+  answer:"HTML"
+}];
+function initQuiz(){quizArea.innerHTML=""; trivia.forEach((t,i)=>{const div=document.createElement('div'); div.innerHTML=`<p>${i+1}. ${t.q}</p>`; t.options.forEach(opt=>{const btn=document.createElement('button'); btn.textContent=opt; btn.onclick=()=>{if(opt===t.answer){quizResult.textContent="¡Correcto! 🎉";soundCorrect.play();burstHearts();}else{quizResult.textContent="😜";soundWrong.play();}}; div.appendChild(btn);}); quizArea.appendChild(div);});}
+
+// Test de amistad
+const friendQuestions=[
+  {q:"Color favorito",a:"rosa",wrong:["azul","verde","negro"]},
+  {q:"Comida favorita",a:"lasaña",wrong:["pizza","hamburguesa","ensalada"]},
+  {q:"Miedo",a:"quedarme solo",wrong:["alturas","perder el celular","la oscuridad"]},
+  {q:"Grupo favorito",a:"bts",wrong:["coldplay","queen","linkin park"]},
+  {q:"Persona favorita",a:"tobias",wrong:["damian","luis","sarah"]},
+  {q:"Fecha de cumpleaños",a:"9 de marzo",wrong:["1 de enero","25 de diciembre","14 de febrero"]}
+];
+function initFriendTest(){testArea.innerHTML=""; friendQuestions.forEach((t,i)=>{const div=document.createElement('div'); div.innerHTML=`<p>${i+1}. ${t.q}?</p>`; const options=[t.a,...t.wrong].sort(()=>0.5-Math.random()); options.forEach(opt=>{const btn=document.createElement('button'); btn.textContent=opt; btn.onclick=()=>{if(opt===t.a){testResult.textContent="¡Acertaste! 🎉";soundCorrect.play();burstHearts();}else{testResult.textContent="😜";soundWrong.play();}}; div.appendChild(btn);}); testArea.appendChild(div);});}
+</script>
+</body>
+</html>
